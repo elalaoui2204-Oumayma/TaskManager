@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Tâches</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; background: #f4f4f4; }
+        h1 { text-align: center; }
+        input { padding: 10px; width: 70%; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .task { background: white; padding: 12px; margin: 10px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .done { text-decoration: line-through; color: gray; }
+        .del { background: #dc3545; }
+    </style>
+</head>
+<body>
+<h1>✅ Mes Tâches</h1>
+<input id="title" placeholder="Nouvelle tâche...">
+<button onclick="addTask()">Ajouter</button>
+<div id="list"></div>
+
+<script>
+    async function load() {
+        const res = await fetch('/api/tasks');
+        const tasks = await res.json();
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        tasks.forEach(t => {
+            list.innerHTML += `<div class="task">
+      <span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id}, ${t.completed})" style="cursor:pointer"> ${t.title} </span>
+      <button class="del" onclick="del(${t.id})">Supprimer</button>
+    </div>`;
+        });
+    }
+    async function addTask() {
+        const title = document.getElementById('title').value;
+        if(!title) return alert('Écris une tâche !');
+        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, completed:false}) });
+        document.getElementById('title').value = '';
+        load();
+    }
+    async function del(id) {
+        await fetch('/api/tasks/' + id, { method: 'DELETE' });
+        load();
+    }
+    async function toggle(id, completed) {
+        const res = await fetch('/api/tasks/' + id);
+        const t = await res.json();
+        t.completed = !completed;
+        await fetch('/api/tasks/' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(t) });
+        load();
+    }
+    load();
+</script>
+</body>
+</html>
