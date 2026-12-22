@@ -6,19 +6,19 @@
     <title>TaskManager</title>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial; background: #667eea; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 20px; }
+        body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 20px; }
         .box { max-width: 600px; margin: 30px auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
         h1 { text-align: center; margin: 0 0 5px; }
         p.sub { text-align: center; color: #888; margin: 0 0 20px; }
-        .add { display: flex; gap: 10px; }
-        .add input { flex: 1; padding: 13px; border: 2px solid #eee; border-radius: 12px; font-size: 15px; outline: none; }
+        .add { display: flex; flex-direction: column; gap: 10px; }
+        .add input { padding: 13px; border: 2px solid #eee; border-radius: 12px; font-size: 15px; outline: none; width: 100%; }
         .add input:focus { border-color: #667eea; }
-        .add button { padding: 13px 22px; background: #667eea; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; }
+        .add button { padding: 13px; background: #667eea; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 16px; }
         .filters { display: flex; gap: 8px; margin: 20px 0 10px; }
         .filters button { flex: 1; padding: 8px; border: none; border-radius: 20px; background: #f0f0f0; cursor: pointer; }
         .filters button.active { background: #667eea; color: white; }
         .task { display: flex; justify-content: space-between; align-items: center; padding: 14px; margin: 8px 0; background: #f8f9ff; border-radius: 12px; }
-        .task span { cursor: pointer; font-size: 16px; }
+        .task small { color: #888; display: block; font-size: 13px; }
         .done { text-decoration: line-through; color: #aaa; }
         .del { background: #ff5b5b; color: white; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
         .count { text-align: center; color: #888; font-size: 13px; margin-top: 15px; }
@@ -29,7 +29,8 @@
     <h1>✅ TaskManager</h1>
     <p class="sub">Par Abdellatif El Alaoui</p>
     <div class="add">
-        <input id="title" placeholder="Nouvelle tâche..." onkeydown="if(event.key==='Enter') addTask()">
+        <input id="title" placeholder="Titre de la tâche...">
+        <input id="desc" placeholder="Description (optionnel)...">
         <button onclick="addTask()">+ Ajouter</button>
     </div>
     <div class="filters">
@@ -53,7 +54,7 @@
         let shown = allTasks.filter(t => filter==='all' ? true : filter==='done' ? t.completed : !t.completed);
         list.innerHTML = shown.length ? '' : '<p style="text-align:center;color:#999">Aucune tâche ici 🎉</p>';
         shown.forEach(t => {
-            list.innerHTML += `<div class="task"><span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id}, ${t.completed})">${t.completed ? '✅ ' : '⬜ '} ${t.title}</span><button class="del" onclick="del(${t.id})">🗑️</button></div>`;
+            list.innerHTML += `<div class="task"><div><span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id}, ${t.completed})">${t.completed ? '✅ ' : '⬜ '} ${t.title}</span><small>${t.description || ''}</small></div><button class="del" onclick="del(${t.id})">🗑️</button></div>`;
         });
         let done = allTasks.filter(t=>t.completed).length;
         document.getElementById('count').innerText = `${done} / ${allTasks.length} terminées`;
@@ -66,9 +67,11 @@
     }
     async function addTask() {
         const title = document.getElementById('title').value;
+        const description = document.getElementById('desc').value;
         if(!title) return;
-        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, completed:false}) });
+        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, completed:false}) });
         document.getElementById('title').value = '';
+        document.getElementById('desc').value = '';
         load();
     }
     async function del(id) { await fetch('/api/tasks/' + id, { method: 'DELETE' }); load(); }
