@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TaskManager</title>
+    <title>Mon Premier Projet</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 20px; }
@@ -26,11 +26,12 @@
 </head>
 <body>
 <div class="box">
-    <h1>✅ TaskManager</h1>
+    <h1> 🤝 Mon Premier Projet</h1>
     <p class="sub">Par Abdellatif El Alaoui</p>
     <div class="add">
         <input id="title" placeholder="Titre de la tâche...">
         <input id="desc" placeholder="Description (optionnel)...">
+        <input id="observ" placeholder="Observation .....">
         <button onclick="addTask()">+ Ajouter</button>
     </div>
     <div class="filters">
@@ -54,8 +55,8 @@
         let shown = allTasks.filter(t => filter==='all' ? true : filter==='done' ? t.completed : !t.completed);
         list.innerHTML = shown.length ? '' : '<p style="text-align:center;color:#999">Aucune tâche ici 🎉</p>';
         shown.forEach(t => {
-            list.innerHTML += `<div class="task"><div><span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id}, ${t.completed})">${t.completed ? '✅ ' : '⬜ '} ${t.title}</span><small>${t.description || ''}</small></div><button class="del" onclick="del(${t.id})">🗑️</button></div>`;
-        });
+        list.innerHTML += `<div class="task"><div><span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id}, ${t.completed})">${t.completed ? '✅ ' : '⬜ '} ${t.title}</span><small>${t.description || ''}</small><small style="color:#667eea">👁️ ${t.observation || ''}</small></div><button class="del" onclick="del(${t.id})">🗑️</button></div>`;
+                        });
         let done = allTasks.filter(t=>t.completed).length;
         document.getElementById('count').innerText = `${done} / ${allTasks.length} terminées`;
     }
@@ -68,10 +69,12 @@
     async function addTask() {
         const title = document.getElementById('title').value;
         const description = document.getElementById('desc').value;
+        const observation = document.getElementById('observ').value;
         if(!title) return;
-        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, completed:false}) });
+        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, observation, completed:false}) });
         document.getElementById('title').value = '';
         document.getElementById('desc').value = '';
+        document.getElementById('observ').value = '';
         load();
     }
     async function del(id) { await fetch('/api/tasks/' + id, { method: 'DELETE' }); load(); }

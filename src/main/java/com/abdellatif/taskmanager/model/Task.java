@@ -22,6 +22,15 @@ public class Task {
 
     private String description;
 
+    private String observation;
+
+    public String getObservation() {
+        return observation;
+    }
+
+    public void setObservation(String observation) {
+        this.observation = observation;
+    }
     private Boolean completed = false;
 
     private LocalDate dueDate;
