@@ -21,17 +21,8 @@ public class Task {
     private String title;
 
     private String description;
-
     private String observation;
-
-    public String getObservation() {
-        return observation;
-    }
-
-    public void setObservation(String observation) {
-        this.observation = observation;
-    }
+    private String priority;
     private Boolean completed = false;
-
     private LocalDate dueDate;
 }

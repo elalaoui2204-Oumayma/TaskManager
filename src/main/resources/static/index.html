@@ -32,6 +32,11 @@
         <input id="title" placeholder="Titre de la tâche...">
         <input id="desc" placeholder="Description (optionnel)...">
         <input id="observ" placeholder="Observation .....">
+        <select id="priority" style="padding:13px; border:2px solid #eee; border-radius:12px; font-size:15px;">
+            <option value="Basse">🟢 Basse</option>
+            <option value="Moyenne" selected>🟡 Moyenne</option>
+            <option value="Haute">🔴 Haute</option>
+        </select>
         <button onclick="addTask()">+ Ajouter</button>
     </div>
     <div class="filters">
@@ -51,13 +56,12 @@
         render();
     }
     function render() {
-        const list = document.getElementById('list');
-        let shown = allTasks.filter(t => filter==='all' ? true : filter==='done' ? t.completed : !t.completed);
-        list.innerHTML = shown.length ? '' : '<p style="text-align:center;color:#999">Aucune tâche ici 🎉</p>';
+        let shown = allTasks.filter(t => filter === 'all' ? true : filter === 'done' ? t.completed : !t.completed);
+        list.innerHTML = shown.length ? '' : '<p style="text-align:center;color:#999">Aucune tâche</p>';
         shown.forEach(t => {
-        list.innerHTML += `<div class="task"><div><span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id}, ${t.completed})">${t.completed ? '✅ ' : '⬜ '} ${t.title}</span><small>${t.description || ''}</small><small style="color:#667eea">👁️ ${t.observation || ''}</small></div><button class="del" onclick="del(${t.id})">🗑️</button></div>`;
-                        });
-        let done = allTasks.filter(t=>t.completed).length;
+            list.innerHTML += `<div class="task"><div><span class="${t.completed ? 'done' : ''}">${t.title}</span><small>${t.description || ''}</small><br><small style="color:#667eea">👁️ ${t.observation || ''}</small><br><small>📌 Priorité : ${t.priority || 'Moyenne'}</small></div><div><button class="btn-done" onclick="toggle(${t.id}, ${!t.completed})">✓</button><button class="btn-del" onclick="del(${t.id})">🗑️</button></div></div>`;
+        });
+        let done = allTasks.filter(t => t.completed).length;
         document.getElementById('count').innerText = `${done} / ${allTasks.length} terminées`;
     }
     function setFilter(f) {
@@ -66,12 +70,14 @@
         document.getElementById('f-'+f).classList.add('active');
         render();
     }
+
     async function addTask() {
         const title = document.getElementById('title').value;
         const description = document.getElementById('desc').value;
         const observation = document.getElementById('observ').value;
+        const priority = document.getElementById('priority').value;
         if(!title) return;
-        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, observation, completed:false}) });
+        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, observation, priority, completed:false}) });
         document.getElementById('title').value = '';
         document.getElementById('desc').value = '';
         document.getElementById('observ').value = '';
