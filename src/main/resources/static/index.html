@@ -57,19 +57,22 @@
     }
     function render() {
         let shown = allTasks.filter(t => filter === 'all' ? true : filter === 'done' ? t.completed : !t.completed);
-        list.innerHTML = shown.length ? '' : '<p style="text-align:center;color:#999">Aucune tâche</p>';
+
+        let html = '';
+        if (!shown.length) {
+            html = '<p style="text-align:center;color:#999">Aucune tâche</p>';
+        }
+
         shown.forEach(t => {
-            list.innerHTML += `<div class="task"><div><span class="${t.completed ? 'done' : ''}">${t.title}</span><small>${t.description || ''}</small><br><small style="color:#667eea">👁️ ${t.observation || ''}</small><br><small>📌 Priorité : ${t.priority || 'Moyenne'}</small></div><div><button class="btn-done" onclick="toggle(${t.id}, ${!t.completed})">✓</button><button class="btn-del" onclick="del(${t.id})">🗑️</button></div></div>`;
+            html += `<div class="task"><div><span class="${t.completed ? 'done' : ''}" onclick="toggle(${t.id})">${t.completed ? '✅ ' : '⬜ '}${t.title}</span><small>${t.description || ''}</small><br><small style="color:#667eea">👁️ ${t.observation || ''}</small><br><small>📌 Priorité : ${t.priority || 'Moyenne'}</small></div><div><button class="btn-done" onclick="toggle(${t.id})">✓</button><button onclick="editTask(${t.id})">✏️</button><button class="btn-del" onclick="del(${t.id})">🗑️</button></div></div>`;
         });
+
+        list.innerHTML = html;
+
         let done = allTasks.filter(t => t.completed).length;
         document.getElementById('count').innerText = `${done} / ${allTasks.length} terminées`;
     }
-    function setFilter(f) {
-        filter = f;
-        document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
-        document.getElementById('f-'+f).classList.add('active');
-        render();
-    }
+    let editingId = null;
 
     async function addTask() {
         const title = document.getElementById('title').value;
@@ -77,20 +80,53 @@
         const observation = document.getElementById('observ').value;
         const priority = document.getElementById('priority').value;
         if(!title) return;
-        await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, observation, priority, completed:false}) });
-        document.getElementById('title').value = '';
-        document.getElementById('desc').value = '';
-        document.getElementById('observ').value = '';
+
+        if(editingId) {
+            const res = await fetch('/api/tasks/' + editingId);
+            const t = await res.json();
+            t.title = title;
+            t.description = description;
+            t.observation = observation;
+            t.priority = priority;
+            await fetch('/api/tasks/' + editingId, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(t) });
+            editingId = null;
+            document.querySelector('button').innerText = '+ Ajouter';
+        } else {
+            await fetch('/api/tasks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description, observation, priority, completed:false}) });
+        }
+
+        document.getElementById('title').value = "";
+        document.getElementById('desc').value = "";
+        document.getElementById('observ').value = "";
         load();
-    }
-    async function del(id) { await fetch('/api/tasks/' + id, { method: 'DELETE' }); load(); }
-    async function toggle(id, completed) {
+    } // <- FIN DE addTask, BIEN FERMÉ ICI
+
+    async function editTask(id) {
         const res = await fetch('/api/tasks/' + id);
         const t = await res.json();
-        t.completed = !completed;
+        document.getElementById('title').value = t.title;
+        document.getElementById('desc').value = t.description || "";
+        document.getElementById('observ').value = t.observation || "";
+        document.getElementById('priority').value = t.priority || "Moyenne";
+        editingId = id;
+        document.querySelector('button').innerText = '💾 Sauvegarder';
+        window.scrollTo(0,0);
+    } // <- FIN DE editTask
+
+    async function del(id) {
+        await fetch('/api/tasks/' + id, { method: 'DELETE' });
+        load();
+    }
+
+    async function toggle(id) {
+        console.log("je clique sur id =", id, "id =", id);
+        const res = await fetch('/api/tasks/' + id);
+        const t = await res.json();
+        t.completed = !t.completed;
         await fetch('/api/tasks/' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(t) });
         load();
     }
+
     load();
 </script>
 </body>
